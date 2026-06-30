@@ -1,30 +1,23 @@
-from datetime import date
+import pandas as pd
 
 def get_holidays(year):
     """
-    Tamil Nadu Government Holidays
-    Update this list every year if required.
+    Read Tamil Nadu Government holidays from CSV.
     """
 
-    holidays = {
-        # January
-        date(year, 1, 1),     # New Year
-        date(year, 1, 14),    # Pongal
-        date(year, 1, 15),    # Thiruvalluvar Day
-        date(year, 1, 16),    # Uzhavar Thirunal
-        date(year, 1, 26),    # Republic Day
+    try:
+        df = pd.read_csv("tn_holidays.csv")
 
-        # May
-        date(year, 5, 1),     # Labour Day
+        df["Date"] = pd.to_datetime(df["Date"])
 
-        # August
-        date(year, 8, 15),    # Independence Day
+        df = df[df["Date"].dt.year == year]
 
-        # October
-        date(year, 10, 2),    # Gandhi Jayanthi
+        return set(df["Date"].dt.date)
 
-        # December
-        date(year, 12, 25),   # Christmas
-    }
+    except FileNotFoundError:
+        print("tn_holidays.csv not found.")
+        return set()
 
-    return holidays
+    except Exception as e:
+        print("Holiday Error:", e)
+        return set()
